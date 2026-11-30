@@ -1,20 +1,27 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Co-E3T Travel Survey</title>
-<link rel="stylesheet" href="./style.css">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Co-E3T Travel Survey</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
 <main>
-<header><p>Co-E3T</p><h1>Travel Survey</h1></header>
-<p id="mode"></p>
-<form id="survey">
-  <h2 id="title" tabindex="-1"></h2>
-  <div id="questions"></div>
-  <p id="status" role="status"></p>
-  <button id="back" type="button">Back</button>
-  <button id="next" type="submit">Continue</button>
-</form>
-<p id="complete" tabindex="-1" hidden></p>
+  <header><p>Co-E3T research pilot</p><h1>Travel Survey</h1></header>
+  <form id="survey">
+    <progress id="progress" max="7" value="1" aria-label="Survey progress"></progress>
+    <h2 id="title" tabindex="-1"></h2>
+    <div id="questions"></div>
+    <p id="status" role="status"></p>
+    <div class="navigation">
+      <button id="back" type="button">Back</button>
+      <button id="next" type="submit">Continue</button>
+    </div>
+  </form>
+  <p id="complete" tabindex="-1" hidden></p>
+  <noscript>This survey requires JavaScript.</noscript>
 </main>
 <script type="module" src="./survey.js"></script>
+</body>
 </html>
