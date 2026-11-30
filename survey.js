@@ -11,7 +11,7 @@ const state = { trip: null, tasks: [], selections: {}, index: 0, key: null };
 const history = ['welcome'];
 const draw = Math.random();
 const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
-const stages = { welcome: 1, eligibility: 1, purposes: 2, review: 2, reference: 3, practice: 4, choices: 5, reason: 5, experience: 6, background: 7, feedback: 7 };
+const stages = { welcome: 1, purposes: 2, review: 2, reference: 3, practice: 4, choices: 5, reason: 5, experience: 6, background: 7, feedback: 7 };
 let renderedFields = [];
 
 function element(tag, content) {
@@ -165,7 +165,7 @@ function render() {
   get('back').hidden = history.length === 1;
   get('next').textContent = page === 'feedback' ? 'Finish pilot' : 'Continue';
   if (messages[page] && page !== 'reference') questions.append(element('p', messages[page]));
-  if (page === 'eligibility') showStudyArea();
+  if (page === 'purposes') showStudyArea();
   if (page === 'review') questions.append(element('p', messages.purposeReview));
   if (page === 'reference') questions.append(element('p', purposes[state.trip.id][0]), element('p', messages.reference));
   if (page === 'practice') {

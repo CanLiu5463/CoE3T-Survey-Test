@@ -27,6 +27,7 @@ export const flexibleWeight = 2;
 export const optionLabels = ['Keep my original plan', 'Same destination, different travel plan', 'Go to a different destination A', 'Go to a different destination B'];
 export const messages = {
   welcome: 'Welcome! We’d like to hear what you think about the trip suggestions Co-E3T could offer. Your feedback will help us improve transit service to better meet your everyday travel needs.',
+  confidentiality: 'All responses will be kept confidential.',
   purposeReview: 'For each purpose below, think about the most recent trip you made for that purpose.',
   reference: 'Think back to the point when you knew where you planned to go and were deciding how to get there.',
   practice: 'Imagine making the same trip under the same constraints. Your original plan is still available. Each screen is a separate decision.',
@@ -37,13 +38,9 @@ export const messages = {
 };
 const likert = ['Strongly disagree', 'Disagree', 'Neither agree nor disagree', 'Agree', 'Strongly agree', 'Unable to judge'];
 export const sections = {
-  welcome: { title: 'Welcome', next: 'eligibility', questions: [
-    text('participantId', 'Please enter the participant ID from your invitation.', { required: true, maxlength: 3, inputmode: 'numeric' })
-  ] },
-  eligibility: { title: 'Eligibility', next: 'purposes', questions: [
-    q('consent', 'Do you agree to take part in this pilot?', yesNo),
-    q('adult', 'Are you 18 years of age or older?', [...yesNo, 'Prefer not to answer'], { show: ['consent', 'Yes'] }),
-    q('local', 'In the past 30 days, did you make a local trip in the study area?', [...yesNo, unsure], { show: ['adult', 'Yes'] })
+  welcome: { title: 'Welcome', next: 'purposes', questions: [
+    { id: 'confidentiality', type: 'info', label: messages.confidentiality },
+    text('participantId', 'Please enter the participant ID from your invitation.', { required: true })
   ] },
   purposes: { title: 'Recent trips', next: 'review', questions: [
     q('purposes', 'What were the main purposes of your local trips in the past 30 days? Select all that apply.', Object.entries(purposes).map(([value, [label]]) => ({ value, label })), { multi: true })

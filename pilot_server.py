@@ -52,13 +52,21 @@ class PilotHandler(SimpleHTTPRequestHandler):
         self.end_headers()
 
 
+def initialize_database(path):
+    with sqlite3.connect(path) as database:
+        database.execute("CREATE TABLE IF NOT EXISTS completed_ids (id TEXT PRIMARY KEY NOT NULL)")
+        database.executemany(
+            "INSERT OR IGNORE INTO completed_ids (id) VALUES (?)",
+            [("123",), ("321",)],
+        )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--database", type=Path, required=True)
     options = parser.parse_args()
-    with sqlite3.connect(options.database) as database:
-        database.execute("CREATE TABLE IF NOT EXISTS completed_ids (id TEXT PRIMARY KEY NOT NULL)")
+    initialize_database(options.database)
     with ThreadingHTTPServer(("127.0.0.1", options.port), PilotHandler) as server:
         server.database = options.database
         print(f"Open http://127.0.0.1:{options.port}/?shared=1", flush=True)
