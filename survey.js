@@ -1,3 +1,4 @@
+import { validateParticipant, completeParticipant } from './participant.js';
 import { checks, messages, purposes, reviewFields, sections, studyArea } from './survey.config.js';
 import { buildTasks } from './scenarios.js';
 import { nextPage, selectTrip, visible } from './survey-flow.js';
@@ -10,7 +11,7 @@ const state = { trip: null, tasks: [], selections: {}, index: 0, key: null };
 const history = ['welcome'];
 const draw = Math.random();
 const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
-const stages = { welcome: 1, purposes: 2, review: 2, reference: 3, practice: 4, choices: 5, reason: 5, experience: 6, background: 7, feedback: 7 };
+const stages = { welcome: 1, eligibility: 1, purposes: 2, review: 2, reference: 3, practice: 4, choices: 5, reason: 5, experience: 6, background: 7, feedback: 7 };
 let renderedFields = [];
 
 function element(tag, content) {
@@ -51,7 +52,7 @@ function addQuestion(field, parent = questions) {
   input.required = field.required !== false;
   input.value = field.sensitive ? '' : answers[field.id] ?? '';
   if (field.sensitive) input.autocomplete = 'off';
-  for (const attribute of ['min', 'max', 'step', 'maxlength']) {
+  for (const attribute of ['min', 'max', 'step', 'maxlength', 'inputmode']) {
     if (field[attribute] != null) input.setAttribute(attribute, field[attribute]);
   }
   label.append(input);
@@ -164,7 +165,7 @@ function render() {
   get('back').hidden = history.length === 1;
   get('next').textContent = page === 'feedback' ? 'Finish pilot' : 'Continue';
   if (messages[page] && page !== 'reference') questions.append(element('p', messages[page]));
-  if (page === 'welcome') showStudyArea();
+  if (page === 'eligibility') showStudyArea();
   if (page === 'review') questions.append(element('p', messages.purposeReview));
   if (page === 'reference') questions.append(element('p', purposes[state.trip.id][0]), element('p', messages.reference));
   if (page === 'practice') {
@@ -196,8 +197,9 @@ get('back').addEventListener('click', () => {
   render();
 });
 
-form.addEventListener('submit', event => {
+form.addEventListener('submit', async event => {
   event.preventDefault();
+  if (get('next').disabled) return;
   const page = history.at(-1);
   const data = new FormData(form);
   const visibleFields = renderedFields.filter(([, node]) => !node.hidden);
@@ -207,6 +209,23 @@ form.addEventListener('submit', event => {
     get('status').textContent = 'Select at least one trip purpose to continue.';
     missing[1].querySelector('input').focus();
     return;
+  }
+  if (page === 'welcome' || page === 'feedback') {
+    const id = page === 'welcome' ? draft.participantId : answers.participantId;
+    const next = get('next');
+    const back = get('back');
+    next.disabled = back.disabled = true;
+    get('status').textContent = '';
+    try {
+      if (page === 'welcome') await validateParticipant(id);
+      else await completeParticipant(id);
+    } catch (error) {
+      get('status').textContent = error.message;
+      return;
+    } finally {
+      next.disabled = back.disabled = false;
+      if (get('status').textContent && page === 'welcome') form.elements.participantId.focus();
+    }
   }
   for (const [field, node] of renderedFields) if (node.hidden) delete answers[field.id];
   Object.assign(answers, draft);

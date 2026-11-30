@@ -1,14 +1,33 @@
 # Co-E3T travel survey pilot
 
 An English, mobile-first questionnaire anchored to a recent real trip. The demo
-runs entirely in the browser. Use fictional addresses and locations. Answers
-are not saved, transmitted, or recoverable after a reload.
+static preview runs in the browser. Use fictional addresses and locations. Survey
+answers stay in the tab. The browser remembers completed test IDs. The optional
+shared-ID server stores completion IDs only.
 
 ## Preview
 
 Run `python3 -m http.server 8000` from this directory and open
 `http://localhost:8000/`. Run `node --test` with Node 20+ to check the logic.
 No package installation is required.
+
+## Participant ID testing
+
+Test IDs are integers from 1 to 999. Continue on Welcome checks whether the ID
+has completed the pilot. Finish records completion. Closing an unfinished
+survey leaves the ID available. Use fictional test data.
+
+For shared duplicate detection across browsers, run:
+
+```sh
+python3 pilot_server.py --database /tmp/coe3t-pilot-ids.sqlite3
+```
+
+Open the URL printed by the server (including `?shared=1`). Finish the survey
+with a test ID, then enter it from another browser profile. Continue should
+display the duplicate message. A concurrent Finish with the same ID also
+fails the database uniqueness check. The static GitHub Pages preview checks
+only the current browser profile.
 
 ## GitHub Pages
 

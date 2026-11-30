@@ -28,7 +28,7 @@ export function visible(field, answers, state) {
 }
 
 export function nextPage(page, answers, state) {
-  if (page === 'welcome' && ['consent', 'adult', 'local'].some(id => answers[id] !== 'Yes')) return 'ineligible';
+  if (page === 'eligibility' && ['consent', 'adult', 'local'].some(id => answers[id] !== 'Yes')) return 'ineligible';
   if (page === 'review' && !state.trip) return 'ineligible';
   if (page === 'reference' && !state.tasks.length) return 'experience';
   return sections[page].next;
