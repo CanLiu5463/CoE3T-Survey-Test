@@ -3,8 +3,8 @@ export const testIds = new Set(Array.from({ length: 999 }, (_, index) => String(
 const shared = new URLSearchParams(location.search).get('shared') === '1';
 const storageKey = 'coe3t-pilot-completed-id-';
 const seededIds = new Set(['123', '321']);
-const duplicate = 'Our records show that a response has already been submitted for this participant ID. If you believe this is an error, please contact the study team.';
-const invalid = 'We couldn’t find that participant ID. Please check your study invitation and try again.';
+const duplicate = 'Our records show that a response has already been submitted for this participant ID. Please check your ID and try again.';
+const invalid = 'We couldn’t find that participant ID. Please check your ID and try again.';
 
 async function check(id, action) {
   if (!shared) {
